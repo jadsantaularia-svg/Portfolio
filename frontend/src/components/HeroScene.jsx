@@ -1,12 +1,12 @@
-import React, { useRef, useMemo, Suspense } from 'react';
-import { Canvas, useFrame, useThree, extend } from '@react-three/fiber';
+import React, { useRef, useMemo, useEffect } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 
-// Custom Glass Material
+// Pure Three.js icosahedron - no drei
 function GlassIcosahedron({ position, color, scale = 1 }) {
   const meshRef = useRef();
+  const initialPos = useRef([...position]);
   const { pointer } = useThree();
-  const initialPos = useRef(position);
   
   useFrame((state) => {
     if (meshRef.current) {
@@ -28,7 +28,6 @@ function GlassIcosahedron({ position, color, scale = 1 }) {
         metalness={0.9}
         clearcoat={1}
         clearcoatRoughness={0.1}
-        envMapIntensity={1}
       />
     </mesh>
   );
@@ -36,8 +35,8 @@ function GlassIcosahedron({ position, color, scale = 1 }) {
 
 function GlassTorus({ position, color }) {
   const meshRef = useRef();
+  const initialPos = useRef([...position]);
   const { pointer } = useThree();
-  const initialPos = useRef(position);
   
   useFrame((state) => {
     if (meshRef.current) {
@@ -66,8 +65,8 @@ function GlassTorus({ position, color }) {
 
 function GlassTorusKnot({ position, color }) {
   const meshRef = useRef();
+  const initialPos = useRef([...position]);
   const { pointer } = useThree();
-  const initialPos = useRef(position);
   
   useFrame((state) => {
     if (meshRef.current) {
@@ -96,7 +95,7 @@ function GlassTorusKnot({ position, color }) {
 
 function FloatingBox({ position, color, size = 0.5 }) {
   const meshRef = useRef();
-  const initialPos = useRef(position);
+  const initialPos = useRef([...position]);
   
   useFrame((state) => {
     if (meshRef.current) {
@@ -121,7 +120,7 @@ function FloatingBox({ position, color, size = 0.5 }) {
 }
 
 function Particles({ count = 100 }) {
-  const mesh = useRef();
+  const groupRef = useRef();
   
   const particles = useMemo(() => {
     const temp = [];
@@ -132,25 +131,26 @@ function Particles({ count = 100 }) {
           (Math.random() - 0.5) * 20,
           (Math.random() - 0.5) * 15
         ],
-        scale: Math.random() * 0.04 + 0.01
+        scale: Math.random() * 0.04 + 0.01,
+        color: i % 2 === 0 ? "#7000FF" : "#00FF94"
       });
     }
     return temp;
   }, [count]);
 
   useFrame((state) => {
-    if (mesh.current) {
-      mesh.current.rotation.y = state.clock.elapsedTime * 0.02;
-      mesh.current.rotation.x = state.clock.elapsedTime * 0.01;
+    if (groupRef.current) {
+      groupRef.current.rotation.y = state.clock.elapsedTime * 0.02;
+      groupRef.current.rotation.x = state.clock.elapsedTime * 0.01;
     }
   });
 
   return (
-    <group ref={mesh}>
+    <group ref={groupRef}>
       {particles.map((particle, i) => (
         <mesh key={i} position={particle.position}>
           <sphereGeometry args={[particle.scale, 8, 8]} />
-          <meshBasicMaterial color={i % 2 === 0 ? "#7000FF" : "#00FF94"} transparent opacity={0.7} />
+          <meshBasicMaterial color={particle.color} transparent opacity={0.7} />
         </mesh>
       ))}
     </group>
@@ -183,7 +183,6 @@ function Scene() {
       <color attach="background" args={['#050505']} />
       <fog attach="fog" args={['#050505', 8, 30]} />
       
-      {/* Lighting */}
       <ambientLight intensity={0.4} />
       <pointLight position={[10, 10, 10]} intensity={2} color="#7000FF" />
       <pointLight position={[-10, -10, -10]} intensity={1.5} color="#00FF94" />
@@ -194,7 +193,6 @@ function Scene() {
         penumbra={1}
         intensity={2}
         color="#7000FF"
-        castShadow
       />
       <spotLight
         position={[-5, -10, -7]}
@@ -204,40 +202,26 @@ function Scene() {
         color="#00FF94"
       />
       
-      {/* Main 3D Objects */}
       <GlassIcosahedron position={[-3.5, 0.5, 0]} color="#7000FF" scale={1.2} />
       <GlassTorus position={[3.5, -0.5, -2]} color="#00FF94" />
       <GlassTorusKnot position={[0, 2.5, -4]} color="#7000FF" />
       
-      {/* Smaller floating elements */}
       <FloatingBox position={[-5, 2, -3]} color="#7000FF" size={0.4} />
       <FloatingBox position={[5, -2, -2]} color="#00FF94" size={0.3} />
       <FloatingBox position={[-2, -3, -5]} color="#7000FF" size={0.5} />
       <FloatingBox position={[2, 3, -6]} color="#00FF94" size={0.35} />
       
-      {/* Glow rings */}
       <GlowRing position={[-3.5, 0.5, 0]} color="#7000FF" radius={2.5} />
       <GlowRing position={[3.5, -0.5, -2]} color="#00FF94" radius={2} />
       
-      {/* Particles */}
       <Particles count={120} />
     </>
-  );
-}
-
-function LoadingFallback() {
-  return (
-    <mesh>
-      <boxGeometry args={[1, 1, 1]} />
-      <meshBasicMaterial color="#7000FF" wireframe />
-    </mesh>
   );
 }
 
 export const HeroScene = () => {
   return (
     <div 
-      className="canvas-container" 
       style={{ 
         position: 'absolute', 
         top: 0, 
@@ -256,9 +240,7 @@ export const HeroScene = () => {
           powerPreference: "high-performance"
         }}
       >
-        <Suspense fallback={<LoadingFallback />}>
-          <Scene />
-        </Suspense>
+        <Scene />
       </Canvas>
     </div>
   );
