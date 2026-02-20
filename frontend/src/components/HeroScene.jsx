@@ -1,176 +1,117 @@
 import React, { useRef, useMemo } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Float, MeshTransmissionMaterial, Environment, Icosahedron, Torus, TorusKnot, Sphere } from '@react-three/drei';
+import { Float, Environment, Sphere, Box, Torus, MeshDistortMaterial, GradientTexture } from '@react-three/drei';
 import * as THREE from 'three';
 
-function GlassShape({ geometry, position, rotation, scale, color }) {
+function GlassIcosahedron({ position, color, scale = 1 }) {
   const meshRef = useRef();
-  const { mouse } = useThree();
+  const { pointer } = useThree();
   
   useFrame((state) => {
     if (meshRef.current) {
-      meshRef.current.rotation.x += 0.003;
-      meshRef.current.rotation.y += 0.005;
-      
-      // Mouse parallax effect
-      meshRef.current.position.x = position[0] + mouse.x * 0.5;
-      meshRef.current.position.y = position[1] + mouse.y * 0.5;
+      meshRef.current.rotation.x = state.clock.elapsedTime * 0.2;
+      meshRef.current.rotation.y = state.clock.elapsedTime * 0.3;
+      meshRef.current.position.x = position[0] + pointer.x * 0.8;
+      meshRef.current.position.y = position[1] + pointer.y * 0.8 + Math.sin(state.clock.elapsedTime) * 0.3;
     }
   });
 
   return (
-    <Float speed={2} rotationIntensity={1} floatIntensity={2}>
-      <mesh ref={meshRef} position={position} rotation={rotation} scale={scale}>
-        {geometry}
-        <MeshTransmissionMaterial
-          backside
-          samples={4}
-          thickness={0.5}
-          chromaticAberration={0.5}
-          anisotropy={0.5}
-          distortion={0.5}
-          distortionScale={0.5}
-          temporalDistortion={0.1}
-          iridescence={1}
-          iridescenceIOR={1}
-          iridescenceThicknessRange={[0, 1400]}
+    <Float speed={1.5} rotationIntensity={0.5} floatIntensity={1.5}>
+      <mesh ref={meshRef} position={position} scale={scale}>
+        <icosahedronGeometry args={[1.5, 1]} />
+        <MeshDistortMaterial
           color={color}
           transparent
-          opacity={0.8}
+          opacity={0.85}
+          roughness={0.1}
+          metalness={0.8}
+          distort={0.3}
+          speed={2}
         />
       </mesh>
     </Float>
   );
 }
 
-function FloatingIcosahedron({ position, color }) {
+function GlassTorus({ position, color }) {
   const meshRef = useRef();
-  const { mouse } = useThree();
-  
-  useFrame((state) => {
-    if (meshRef.current) {
-      meshRef.current.rotation.x = state.clock.elapsedTime * 0.2;
-      meshRef.current.rotation.y = state.clock.elapsedTime * 0.3;
-      meshRef.current.position.x = position[0] + mouse.x * 0.8;
-      meshRef.current.position.y = position[1] + mouse.y * 0.8 + Math.sin(state.clock.elapsedTime) * 0.3;
-    }
-  });
-
-  return (
-    <Float speed={1.5} rotationIntensity={0.5} floatIntensity={1.5}>
-      <Icosahedron ref={meshRef} args={[1.5, 1]} position={position}>
-        <MeshTransmissionMaterial
-          backside
-          samples={8}
-          thickness={0.4}
-          chromaticAberration={0.6}
-          anisotropy={0.3}
-          distortion={0.4}
-          distortionScale={0.4}
-          temporalDistortion={0.1}
-          iridescence={1}
-          iridescenceIOR={1}
-          iridescenceThicknessRange={[0, 1400]}
-          color={color}
-          transparent
-          opacity={0.85}
-        />
-      </Icosahedron>
-    </Float>
-  );
-}
-
-function FloatingTorus({ position, color }) {
-  const meshRef = useRef();
-  const { mouse } = useThree();
+  const { pointer } = useThree();
   
   useFrame((state) => {
     if (meshRef.current) {
       meshRef.current.rotation.x = state.clock.elapsedTime * 0.15;
       meshRef.current.rotation.z = state.clock.elapsedTime * 0.25;
-      meshRef.current.position.x = position[0] + mouse.x * 0.6;
-      meshRef.current.position.y = position[1] + mouse.y * 0.6 + Math.cos(state.clock.elapsedTime * 0.8) * 0.4;
+      meshRef.current.position.x = position[0] + pointer.x * 0.6;
+      meshRef.current.position.y = position[1] + pointer.y * 0.6 + Math.cos(state.clock.elapsedTime * 0.8) * 0.4;
     }
   });
 
   return (
     <Float speed={2} rotationIntensity={0.8} floatIntensity={1.2}>
-      <Torus ref={meshRef} args={[1, 0.4, 32, 64]} position={position}>
-        <MeshTransmissionMaterial
-          backside
-          samples={8}
-          thickness={0.3}
-          chromaticAberration={0.8}
-          anisotropy={0.4}
-          distortion={0.3}
-          distortionScale={0.3}
-          temporalDistortion={0.05}
-          iridescence={1}
-          iridescenceIOR={1.2}
-          iridescenceThicknessRange={[100, 1200]}
+      <mesh ref={meshRef} position={position}>
+        <torusGeometry args={[1, 0.4, 32, 64]} />
+        <MeshDistortMaterial
           color={color}
           transparent
           opacity={0.9}
+          roughness={0.05}
+          metalness={0.9}
+          distort={0.2}
+          speed={3}
         />
-      </Torus>
+      </mesh>
     </Float>
   );
 }
 
-function FloatingTorusKnot({ position, color }) {
+function GlassTorusKnot({ position, color }) {
   const meshRef = useRef();
-  const { mouse } = useThree();
+  const { pointer } = useThree();
   
   useFrame((state) => {
     if (meshRef.current) {
       meshRef.current.rotation.y = state.clock.elapsedTime * 0.2;
       meshRef.current.rotation.z = state.clock.elapsedTime * 0.1;
-      meshRef.current.position.x = position[0] + mouse.x * 0.4;
-      meshRef.current.position.y = position[1] + mouse.y * 0.4;
+      meshRef.current.position.x = position[0] + pointer.x * 0.4;
+      meshRef.current.position.y = position[1] + pointer.y * 0.4;
     }
   });
 
   return (
     <Float speed={1} rotationIntensity={0.6} floatIntensity={0.8}>
-      <TorusKnot ref={meshRef} args={[0.8, 0.25, 128, 32]} position={position}>
-        <MeshTransmissionMaterial
-          backside
-          samples={6}
-          thickness={0.25}
-          chromaticAberration={1}
-          anisotropy={0.2}
-          distortion={0.2}
-          distortionScale={0.2}
-          temporalDistortion={0.05}
-          iridescence={1}
-          iridescenceIOR={1.3}
-          iridescenceThicknessRange={[200, 1000]}
+      <mesh ref={meshRef} position={position}>
+        <torusKnotGeometry args={[0.8, 0.25, 128, 32]} />
+        <MeshDistortMaterial
           color={color}
           transparent
           opacity={0.85}
+          roughness={0.1}
+          metalness={0.85}
+          distort={0.15}
+          speed={2.5}
         />
-      </TorusKnot>
+      </mesh>
     </Float>
   );
 }
 
 function Particles() {
-  const count = 200;
+  const count = 150;
   const mesh = useRef();
   
-  const particles = useMemo(() => {
-    const temp = [];
+  const [positions, sizes] = useMemo(() => {
+    const positions = new Float32Array(count * 3);
+    const sizes = new Float32Array(count);
+    
     for (let i = 0; i < count; i++) {
-      temp.push({
-        position: [
-          (Math.random() - 0.5) * 20,
-          (Math.random() - 0.5) * 20,
-          (Math.random() - 0.5) * 10
-        ],
-        scale: Math.random() * 0.02 + 0.01
-      });
+      positions[i * 3] = (Math.random() - 0.5) * 20;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 20;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 10;
+      sizes[i] = Math.random() * 0.05 + 0.01;
     }
-    return temp;
+    
+    return [positions, sizes];
   }, []);
 
   useFrame((state) => {
@@ -181,8 +122,12 @@ function Particles() {
 
   return (
     <group ref={mesh}>
-      {particles.map((particle, i) => (
-        <Sphere key={i} args={[particle.scale, 8, 8]} position={particle.position}>
+      {Array.from({ length: count }, (_, i) => (
+        <Sphere
+          key={i}
+          args={[sizes[i], 8, 8]}
+          position={[positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]]}
+        >
           <meshBasicMaterial color="#7000FF" transparent opacity={0.6} />
         </Sphere>
       ))}
@@ -190,20 +135,43 @@ function Particles() {
   );
 }
 
+function GlowingSphere({ position, color, scale = 0.5 }) {
+  const meshRef = useRef();
+  
+  useFrame((state) => {
+    if (meshRef.current) {
+      const pulse = Math.sin(state.clock.elapsedTime * 2) * 0.1 + 1;
+      meshRef.current.scale.setScalar(scale * pulse);
+    }
+  });
+
+  return (
+    <mesh ref={meshRef} position={position}>
+      <sphereGeometry args={[1, 32, 32]} />
+      <meshBasicMaterial color={color} transparent opacity={0.3} />
+    </mesh>
+  );
+}
+
 function Scene() {
   return (
     <>
       <color attach="background" args={['#050505']} />
-      <fog attach="fog" args={['#050505', 5, 20]} />
+      <fog attach="fog" args={['#050505', 5, 25]} />
       
-      <ambientLight intensity={0.2} />
-      <spotLight position={[10, 10, 10]} angle={0.3} penumbra={1} intensity={1} color="#7000FF" />
-      <spotLight position={[-10, -10, -10]} angle={0.3} penumbra={1} intensity={0.5} color="#00FF94" />
-      <pointLight position={[0, 0, 5]} intensity={0.5} color="#ffffff" />
+      <ambientLight intensity={0.3} />
+      <spotLight position={[10, 10, 10]} angle={0.3} penumbra={1} intensity={2} color="#7000FF" />
+      <spotLight position={[-10, -10, -10]} angle={0.3} penumbra={1} intensity={1} color="#00FF94" />
+      <pointLight position={[0, 0, 5]} intensity={1} color="#ffffff" />
       
-      <FloatingIcosahedron position={[-3, 1, 0]} color="#7000FF" />
-      <FloatingTorus position={[3, -0.5, -2]} color="#00FF94" />
-      <FloatingTorusKnot position={[0, 2, -3]} color="#7000FF" />
+      <GlassIcosahedron position={[-3, 1, 0]} color="#7000FF" />
+      <GlassTorus position={[3, -0.5, -2]} color="#00FF94" />
+      <GlassTorusKnot position={[0, 2, -3]} color="#7000FF" />
+      
+      {/* Glow spheres */}
+      <GlowingSphere position={[-4, 2, -2]} color="#7000FF" scale={0.8} />
+      <GlowingSphere position={[4, -1, -1]} color="#00FF94" scale={0.6} />
+      <GlowingSphere position={[0, -2, -4]} color="#7000FF" scale={0.4} />
       
       <Particles />
       
@@ -214,7 +182,7 @@ function Scene() {
 
 export const HeroScene = () => {
   return (
-    <div className="canvas-container">
+    <div className="canvas-container" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 0 }}>
       <Canvas
         camera={{ position: [0, 0, 8], fov: 45 }}
         dpr={[1, 2]}
