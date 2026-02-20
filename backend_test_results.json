@@ -1,0 +1,119 @@
+[
+  {
+    "test_name": "Root API Endpoint",
+    "success": true,
+    "details": "Status: 200 (expected 200)",
+    "response_data": {
+      "message": "Hello World"
+    },
+    "timestamp": "2026-02-20T01:08:55.855638"
+  },
+  {
+    "test_name": "Get Status Checks",
+    "success": true,
+    "details": "Status: 200 (expected 200)",
+    "response_data": [],
+    "timestamp": "2026-02-20T01:08:56.054637"
+  },
+  {
+    "test_name": "Create Status Check",
+    "success": true,
+    "details": "Status: 200 (expected 200)",
+    "response_data": {
+      "id": "41fff371-435e-47f5-ad1d-903a0c1d18db",
+      "client_name": "test_client_1771549736",
+      "timestamp": "2026-02-20T01:08:56.165558Z"
+    },
+    "timestamp": "2026-02-20T01:08:56.206979"
+  },
+  {
+    "test_name": "Submit Valid Contact Form",
+    "success": true,
+    "details": "Status: 200 (expected 200)",
+    "response_data": {
+      "id": "c710b5cf-eda9-478f-bdb7-0d0ada918769",
+      "name": "Test User",
+      "email": "test@example.com",
+      "message": "This is a test message for the portfolio website contact form.",
+      "company": "Test Company",
+      "phone": "+1234567890",
+      "created_at": "2026-02-20T01:08:56.337784+00:00",
+      "status": "new"
+    },
+    "timestamp": "2026-02-20T01:08:56.363250"
+  },
+  {
+    "test_name": "Submit Invalid Contact Form (Missing Fields)",
+    "success": true,
+    "details": "Status: 422 (expected 422)",
+    "response_data": {
+      "detail": [
+        {
+          "type": "missing",
+          "loc": [
+            "body",
+            "email"
+          ],
+          "msg": "Field required",
+          "input": {
+            "name": "Test User"
+          },
+          "url": "https://errors.pydantic.dev/2.12/v/missing"
+        },
+        {
+          "type": "missing",
+          "loc": [
+            "body",
+            "message"
+          ],
+          "msg": "Field required",
+          "input": {
+            "name": "Test User"
+          },
+          "url": "https://errors.pydantic.dev/2.12/v/missing"
+        }
+      ]
+    },
+    "timestamp": "2026-02-20T01:08:56.505651"
+  },
+  {
+    "test_name": "Submit Invalid Contact Form (Bad Email)",
+    "success": true,
+    "details": "Status: 422 (expected 422)",
+    "response_data": {
+      "detail": [
+        {
+          "type": "value_error",
+          "loc": [
+            "body",
+            "email"
+          ],
+          "msg": "value is not a valid email address: An email address must have an @-sign.",
+          "input": "invalid-email",
+          "ctx": {
+            "reason": "An email address must have an @-sign."
+          }
+        }
+      ]
+    },
+    "timestamp": "2026-02-20T01:08:56.648835"
+  },
+  {
+    "test_name": "Get Contact Submissions",
+    "success": true,
+    "details": "Status: 200 (expected 200)",
+    "response_data": [
+      {
+        "id": "c710b5cf-eda9-478f-bdb7-0d0ada918769",
+        "name": "Test User",
+        "email": "test@example.com",
+        "message": "This is a test message for the portfolio website contact form.",
+        "company": "Test Company",
+        "phone": "+1234567890",
+        "created_at": "2026-02-20T01:08:56.337784+00:00",
+        "status": "new"
+      }
+    ],
+    "timestamp": "2026-02-20T01:08:56.870968"
+  }
+]
